@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Goji Tamvan</title>
+  <style>
+    body{font-family:Inter,system-ui,Segoe UI,Roboto,'Helvetica Neue',Arial;margin:0;background:#f4f6fb;color:#0f172a}
+    .container{max-width:900px;margin:36px auto;padding:24px;background:#fff;border-radius:12px;box-shadow:0 6px 20px rgba(15,23,42,0.08)}
+    h1{margin:0 0 8px;font-size:22px}
+    p.lead{margin:0 0 18px;color:#475569}
+    .q{padding:14px;border-radius:10px;border:1px solid #e6e9ef;margin-bottom:12px}
+    .q h3{margin:0 0 8px;font-size:16px}
+    .opts{display:flex;flex-wrap:wrap;gap:8px}
+    .opt{flex:1 1 calc(50% - 8px);background:#fbfdff;border:1px solid #e6eefb;padding:10px;border-radius:8px;cursor:pointer;user-select:none}
+    .opt.correct{background:#ecffef;border-color:#7ee08a}
+    .opt.wrong{background:#fff2f2;border-color:#ffb3b3}
+    .opt.disabled{opacity:0.7;pointer-events:none}
+    .controls{display:flex;gap:10px;align-items:center;margin-top:14px}
+    button{background:#0ea5a4;color:white;border:0;padding:8px 12px;border-radius:8px;cursor:pointer}
+    button.secondary{background:#64748b}
+    .score{margin-left:auto;font-weight:600}
+    footer{margin-top:18px;color:#64748b;font-size:13px}
+    @media(max-width:600px){.opt{flex-basis:100%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Latihan Soal PTS</h1>
+    <p class="lead">Klik jawaban yang menurutmu benar. Saya sudah menentukan jawaban benar — setelah memilih, sistem akan menandai benar/salah dan menampilkan skor.</p>
+
+    <div id="quiz"></div>
+
+    <div class="controls">
+      <button id="reset">Ulangi</button>
+      <button id="showAnswers" class="secondary">Tampilkan Semua Jawaban Benar</button>
+      <div class="score" id="score">Skor: 0 / 25</div>
+    </div>
+
+    <footer>Disusun otomatis dari soal yang kamu unggah.</footer>
+  </div>
+
+  <script>
+    const data = [
+      {q: '1. Profesi yang menulis kode program komputer disebut …', opts:['a. System Analyst','b. Programmer','c. Software Tester','d. Database Administrator','e. Web Designer'], ans:1},
+      {q: '2. Profesi yang bertugas menganalisis kebutuhan pengguna adalah …', opts:['a. Programmer','b. Project Manager','c. System Analyst','d. UI/UX Designer','e. Database Administrator'], ans:2},
+      {q: '3. Profesi yang mengatur jalannya proyek perangkat lunak adalah …', opts:['a. Programmer','b. Project Manager','c. Web Developer','d. Software Tester','e. System Analyst'], ans:1},
+      {q: '4. Profesi yang mengelola basis data disebut …', opts:['a. Web Developer','b. Programmer','c. Software Tester','d. Database Administrator','e. Hardware Engineer'], ans:3},
+      {q: '5. Tugas utama Software Tester adalah …', opts:['a. Membuat aplikasi berbasis web','b. Menguji bug dalam aplikasi','c. Mengelola database','d. Mendesain antarmuka','e. Mengatur jalannya proyek'], ans:1},
+      {q: '6. Profesi yang fokus pada tampilan dan kenyamanan pengguna adalah …', opts:['a. UI/UX Designer','b. Programmer','c. Database Administrator','d. Software Tester','e. Project Manager'], ans:0},
+      {q: '7. Profesi yang membuat dan memelihara website adalah …', opts:['a. Web Developer','b. Programmer','c. Hardware Engineer','d. Database Administrator','e. UI/UX Designer'], ans:0},
+      {q: '8. Profesi yang lebih fokus ke perangkat keras daripada perangkat lunak adalah …', opts:['a. Programmer','b. System Analyst','c. Hardware Engineer','d. Software Tester','e. Project Manager'], ans:2},
+      {q: '9. Profesi yang menjembatani komunikasi antara pengguna dengan tim pengembang adalah …', opts:['a. Project Manager','b. System Analyst','c. Programmer','d. Web Developer','e. Database Administrator'], ans:1},
+      {q: '10. Profesi yang memastikan aplikasi sesuai standar kualitas adalah …', opts:['a. Database Administrator','b. UI/UX Designer','c. Software Tester','d. Programmer','e. Project Manager'], ans:2},
+      {q: '11. Profesi yang bertugas mengatur sumber daya proyek perangkat lunak adalah …', opts:['a. Project Manager','b. Software Tester','c. Web Developer','d. System Analyst','e. Programmer'], ans:0},
+      {q: '12. Profesi yang bertanggung jawab menjaga keamanan data adalah …', opts:['a. Programmer','b. Database Administrator','c. Web Developer','d. UI/UX Designer','e. Software Tester'], ans:1},
+      {q: '13. Pekerjaan yang berkaitan dengan pembuatan tampilan antarmuka disebut …', opts:['a. Web Developer','b. UI/UX Designer','c. Programmer','d. Project Manager','e. System Analyst'], ans:1},
+      {q: '14. Profesi yang menulis algoritma ke dalam bahasa pemrograman adalah …', opts:['a. Database Administrator','b. System Analyst','c. Programmer','d. Web Developer','e. Software Tester'], ans:2},
+      {q: '15. Profesi yang membuat aplikasi berbasis mobile termasuk kategori …', opts:['a. Mobile Developer','b. Web Developer','c. Hardware Engineer','d. Project Manager','e. Software Tester'], ans:0},
+      {q: '16. Profesi yang menguji performa aplikasi saat dijalankan adalah …', opts:['a. Programmer','b. Project Manager','c. Software Tester','d. Database Administrator','e. UI/UX Designer'], ans:2},
+      {q: '17. Profesi yang mengelola tim pengembang perangkat lunak adalah …', opts:['a. Programmer','b. Project Manager','c. UI/UX Designer','d. Database Administrator','e. Software Tester'], ans:1},
+      {q: '18. Profesi yang mengatur arsitektur basis data adalah …', opts:['a. Web Developer','b. Software Tester','c. Database Administrator','d. Programmer','e. System Analyst'], ans:2},
+      {q: '19. Profesi yang bertugas merancang kebutuhan sistem sebelum coding dimulai adalah …', opts:['a. System Analyst','b. Programmer','c. Project Manager','d. Database Administrator','e. UI/UX Designer'], ans:0},
+      {q: '20. Profesi yang fokus pada keamanan perangkat lunak disebut …', opts:['a. Security Engineer','b. Programmer','c. UI/UX Designer','d. Web Developer','e. Database Administrator'], ans:0},
+      {q: '21. Profesi yang membuat aplikasi desktop disebut …', opts:['a. Web Developer','b. Mobile Developer','c. Desktop Developer','d. Project Manager','e. Software Tester'], ans:2},
+      {q: '22. Profesi yang memimpin pertemuan tim proyek adalah …', opts:['a. Software Tester','b. Project Manager','c. Programmer','d. System Analyst','e. Database Administrator'], ans:1},
+      {q: '23. Profesi yang mendesain alur penggunaan aplikasi adalah …', opts:['a. UI/UX Designer','b. Programmer','c. Software Tester','d. Database Administrator','e. Project Manager'], ans:0},
+      {q: '24. Profesi yang menyusun jadwal pengerjaan perangkat lunak adalah …', opts:['a. Project Manager','b. Programmer','c. Database Administrator','d. Web Developer','e. Hardware Engineer'], ans:0},
+      {q: '25. Profesi yang memastikan basis data selalu dapat diakses adalah …', opts:['a. Programmer','b. System Analyst','c. Database Administrator','d. Software Tester','e. Project Manager'], ans:2}
+    ];
+
+    const quizEl = document.getElementById('quiz');
+    const scoreEl = document.getElementById('score');
+
+    function build(){
+      quizEl.innerHTML = '';
+      data.forEach((item,i)=>{
+        const div = document.createElement('div');
+        div.className = 'q';
+        div.innerHTML = `<h3>${item.q}</h3>`;
+        const opts = document.createElement('div');
+        opts.className = 'opts';
+        item.opts.forEach((o,j)=>{
+          const b = document.createElement('div');
+          b.className = 'opt';
+          b.textContent = o;
+          b.dataset.q = i; b.dataset.opt = j;
+          b.addEventListener('click', onSelect);
+          opts.appendChild(b);
+        });
+        div.appendChild(opts);
+        quizEl.appendChild(div);
+      });
+      updateScore();
+    }
+
+    function onSelect(e){
+      const target = e.currentTarget;
+      const q = Number(target.dataset.q);
+      const opt = Number(target.dataset.opt);
+      const parent = target.parentElement;
+      // disable all options for this question
+      Array.from(parent.children).forEach(el=>el.classList.add('disabled'));
+
+      if(opt === data[q].ans){
+        target.classList.add('correct');
+      } else {
+        target.classList.add('wrong');
+        // highlight correct
+        const correctEl = Array.from(parent.children).find(x=>Number(x.dataset.opt)===data[q].ans);
+        if(correctEl) correctEl.classList.add('correct');
+      }
+      // mark answered on data to compute score
+      data[q].answered = (opt === data[q].ans) ? 1 : 0;
+      updateScore();
+    }
+
+    function updateScore(){
+      const correctCount = data.reduce((s,it)=>s + (it.answered?it.answered:0),0);
+      scoreEl.textContent = `Skor: ${correctCount} / ${data.length}`;
+    }
+
+    document.getElementById('reset').addEventListener('click', ()=>{
+      data.forEach(it=>delete it.answered);
+      build();
+    });
+
+    document.getElementById('showAnswers').addEventListener('click', ()=>{
+      // simulate showing answers
+      const optEls = document.querySelectorAll('.opt');
+      optEls.forEach(el=>{
+        const q = Number(el.dataset.q);
+        const o = Number(el.dataset.opt);
+        el.classList.add('disabled');
+        if(o === data[q].ans) el.classList.add('correct');
+      });
+      data.forEach(it=>it.answered = 0);
+      updateScore();
+    });
+
+    build();
+  </script>
+</body>
+</html>
